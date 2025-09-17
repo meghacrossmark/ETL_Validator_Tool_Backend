@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>CYB Validator POC</title>
+        <link rel="stylesheet" href="Web/base_styles.css">
+    </head>
+    <body>
+        <div id="connectionForm" class="form">
+            <!-- Dropdown for connection type -->
+            <label for="connectionType">Select Connection:</label>
+            <select id="connectionType" name="connectionType">
+                <option value="">--Select--</option>
+                <option value="local">Local</option>
+                <option value="MSSQL">MS-SQL Server</option>
+                <option value="databricks">Databricks</option>
+                <option value="snowflake">Snowflake</option>
+            </select>
+
+            <!-- Local File Upload -->
+            <div id="sourceFileUploadContainer" class="hidden">
+                <button type="button" id="uploadFileButton">Upload  File</button>
+                <label for="source_seperator">Choose a separator (If txt file):</label>
+                <select id="source_seperator" onchange="handleSeparatorChange()">
+                    <option value=",">Comma (`,`)</option>
+                    <option value="\t">Tab (`\t`)</option>
+                    <option value=" ">Space (` `)</option>
+                    <option value=";">Semicolon (`;`)</option>
+                    <option value="|">Pipe (`|`)</option>
+                    <option value="F">F (`F`)</option>
+                    <option value="Φ">Phi (`Φ`)</option>
+                    <option value="þ">Thorn (`þ`)</option>
+                    <option value="&#x03A6;">NCHAR(0x03A6) (`&#x03A6;`)</option>
+                </select>
+            </div>
+
+            <!-- MSSQL Fields -->
+            <div id="mssqlFieldsContainer" class="hidden">
+                <label for="sourceTable">Source Table:</label>
+                <input type="text" id="sourceTable" name="sourceTable">
+                <label for="serverName">Server Name:</label>
+                <input type="text" id="serverName" name="serverName">
+                <label for="dbName">DB Name:</label>
+                <input type="text" id="dbName" name="dbName">
+            </div>
+
+            <!-- Databricks Fields -->
+            <div id="databricksFieldsContainer" class="hidden">
+                <div class="input-group">
+                    <div>
+                        <label for="sourceTableDB">Source Table:</label>
+                        <input type="text" id="sourceTableDB" name="sourceTableDB">
+                    </div>
+                    <div>
+                        <label for="serverHostName">Server Hostname:</label>
+                        <input type="text" id="serverHostName" name="serverHostName">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <div>
+                        <label for="httpPath">HTTP Path:</label>
+                        <input type="text" id="httpPath" name="httpPath">
+                    </div>
+                    <div>
+                        <label for="accessToken">Access Token:</label>
+                        <input type="text" id="accessToken" name="accessToken">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <div>
+                        <label for="workspaceName">Workspace Name:</label>
+                        <input type="text" id="workspaceName" name="workspaceName">
+                    </div>
+                    <div>
+                        <label for="dbSchemaName">DB Schema Name:</label>
+                        <input type="text" id="dbSchemaName" name="dbSchemaName">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Snowflake Fields -->
+            <div id="snowflakeFieldsContainer" class="hidden">
+                <div class="input-group">
+                    <div>
+                        <label for="username_snowflake">Username:</label>
+                        <input type="text" id="username_snowflake" name="username_snowflake">
+                    </div>
+                    <div>
+                        <label for="password_snowflake">Password:</label>
+                        <input type="password" id="password_snowflake" name="password_snowflake">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <div>
+                        <label for="account_snowflake">Account:</label>
+                        <input type="text" id="account_snowflake" name="account_snowflake">
+                    </div>
+                    <div>
+                        <label for="warehouse_snowflake">Warehouse Name:</label>
+                        <input type="text" id="warehouse_snowflake" name="warehouse_snowflake">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <div>
+                        <label for="database_snowflake">Database:</label>
+                        <input type="text" id="database_snowflake" name="database_snowflake">
+                    </div>
+                    <div>
+                        <label for="schema_snowflake">DB Schema Name:</label>
+                        <input type="text" id="schema_snowflake" name="schema_snowflake">
+                    </div>
+                </div>
+                <label for="tableName_snowflake">DB Table Name:</label>
+                <input type="text" id="tableName_snowflake" name="tableName_snowflake">
+            </div>
+
+            <!-- Detail Report Checkbox -->
+            <label for="detailReport">
+                <input type="checkbox" id="detailReport" name="detailReport">
+                Detail Reports
+            </label>
+
+            <!-- Common Operation Dropdown -->
+            <div id="operationContainer">
+                <label for="operation">Operation To Perform:</label>
+                <select id="operation" name="operation">
+                    <option value="">--Select Operation--</option>
+                    <option value="check_null">Check Null</option>
+                    <option value="check_duplicate">Check Duplicate</option>
+                    <option value="check_count">Check Count</option>
+                    <option value="data_compare">Data Compare</option>
+                </select>
+            </div>
+
+            <!-- New Source Table Connection Dropdown (only for check_count/data_compare) -->
+            <div id="targetConnectionTypeContainer" class="hidden">
+                <label for="targetConnectionType">Select Target Table Connection:</label>
+                <select id="targetConnectionType" name="targetConnectionType">
+                    <option value="no_connection" selected>--No Connection--</option>
+                    <option value="local">Local</option>
+                    <option value="MSSQL">MS-SQL Server</option>
+                    <option value="databricks">Databricks</option>
+                    <option value="snowflake">Snowflake</option>
+                </select>
+            </div>
+
+            <!-- Additional Fields for Check Duplicate -->
+            <div id="checkDuplicateContainer" class="hidden">
+                <label for="header">Select Table Column Header:</label>
+                <input type="text" id="header" name="header" value="all">
+            </div>
+
+            <!-- Additional Fields for Check Count or Data Compare -->
+            <div id="columnContainer" class="hidden">
+                <label for="selectColumn">Select Primary Key Column:</label>
+                <input type="text" id="selectColumn" name="selectColumn">
+            </div>
+
+            <!-- File Upload Container for Local with Check Count / Data Compare -->
+            <div id="targetFileUploadContainer" class="hidden">
+                <button type="button" id="uploadTargetTableButton">Upload Target File</button>
+                 <label for="target_seperator">Choose a separator (If txt file):</label>
+                <select id="target_seperator" onchange="handleSeparatorChange()">
+                    <option value=",">Comma (`,`)</option>
+                    <option value="\t">Tab (`\t`)</option>
+                    <option value=" ">Space (` `)</option>
+                    <option value=";">Semicolon (`;`)</option>
+                    <option value="|">Pipe (`|`)</option>
+                    <option value="F">F (`F`)</option>
+                    <option value="Φ">Phi (`Φ`)</option>
+                    <option value="þ">Thorn (`þ`)</option>
+                    <option value="&#x03A6;">NCHAR(0x03A6) (`&#x03A6;`)</option>
+                </select>
+            </div>
+
+             <div id="mssqlFieldsContainer_target" class="hidden">
+                <label for="targetTable">Target Table:</label>
+                <input type="text" id="targetTable" name="targetTable">
+                <label for="targetServerName">Target Server Name:</label>
+                <input type="text" id="targetServerName" name="targetServerName">
+                <label for="targetdbName">Target DB Name:</label>
+                <input type="text" id="targetdbName" name="targetdbName">
+            </div>
+
+            <!-- Databricks Fields -->
+            <div id="databricksFieldsContainer_target" class="hidden">
+                <div class="input-group">
+                    <div>
+                        <label for="targetTableDB">Target Table:</label>
+                        <input type="text" id="targetTableDB" name="targetTableDB">
+                    </div>
+                    <div>
+                        <label for="targetServerHostName">Target Server Hostname:</label>
+                        <input type="text" id="targetServerHostName" name="targetServerHostName">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <div>
+                        <label for="targethttpPath">Target HTTP Path:</label>
+                        <input type="text" id="targethttpPath" name="targethttpPath">
+                    </div>
+                    <div>
+                        <label for="targetaccessToken">Target Access Token:</label>
+                        <input type="text" id="targetAccessToken" name="targetAccessToken">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <div>
+                        <label for="targetWorkspaceName">Traget Workspace Name:</label>
+                        <input type="text" id="targetWorkspaceName" name="targetWorkspaceName">
+                    </div>
+                    <div>
+                        <label for="targetdbSchemaName">Target DB Schema Name:</label>
+                        <input type="text" id="targetdbSchemaName" name="targetdbSchemaName">
+                    </div>
+                </div>
+            </div>
+
+            <div id="snowflakeFieldsContainerTarget" class="hidden">
+                <div class="input-group">
+                    <div>
+                        <label for="username_snowflake_target">Target Username:</label>
+                        <input type="text" id="username_snowflake_target" name="username_snowflake_target">
+                    </div>
+                    <div>
+                        <label for="password_snowflake_target">Target Password:</label>
+                        <input type="password" id="password_snowflake_target" name="password_snowflake_target">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <div>
+                        <label for="account_snowflake_target">Target Account:</label>
+                        <input type="text" id="account_snowflake_target" name="account_snowflake_target">
+                    </div>
+                    <div>
+                        <label for="warehouse_snowflake_target">Target Warehouse Name:</label>
+                        <input type="text" id="warehouse_snowflake_target" name="warehouse_snowflake_target">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <div>
+                        <label for="database_snowflake_target">Target Database:</label>
+                        <input type="text" id="database_snowflake_target" name="database_snowflake_target">
+                    </div>
+                    <div>
+                        <label for="schema_snowflake_target">Target DB Schema Name:</label>
+                        <input type="text" id="schema_snowflake_target" name="schema_snowflake_target">
+                    </div>
+                </div>
+                <label for="tableName_snowflake_target">Target DB Table Name:</label>
+                <input type="text" id="tableName_snowflake_target" name="tableName_snowflake_target">
+            </div>
+
+            <div id="queryContainer" class="hidden">
+                <div id="queryContainerSource" class="hidden">
+                    <label for="queryInpSource">Generated Query</label>
+                    <div id="queryInpSource" class = "queryInput"> </div>
+                </div>
+                <div id="queryContainerTarget" class="hidden">
+                    <label for="queryInpTarget">Generated Target Query</label>
+                    <div id="queryInpTarget" class = "queryInput"> </div>
+                </div>
+            </div>
+
+            <button type="button" id="btn_connect">Click to Load Table</button>
+            <button type="button" id="performButton">Perform</button>
+
+            <div id="resultContainer" class="hidden">
+                <label for="result" style="display: inline-block; margin-right: 10px;">Execution Status:</label>
+                <div id="resultHeader" style="display: inline-block;"></div>
+                <div id="result"></div>
+            </div>
+            <div id="resetDiv">
+                <button id="sourceModal">Source Query</button>
+                <button id="targetModal">Target Query</button>
+                <button id="resetButton">Reset</button>
+            </div>
+        </div>
+
+        <div id="myModal" class="modal">
+            <div class="modal-content">
+                <span class="close">&times;</span>
+                <h2>Query Builder</h2>
+                <iframe id="modalIframe" src="" width="100%" height="600px"></iframe>
+            </div>
+        </div>
+        <script src="Web/base.js"></script>
+    </body>
+</html>

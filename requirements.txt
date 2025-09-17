@@ -1,0 +1,16 @@
+pandas==2.1.4
+pyspark==3.5.3
+great-expectations==1.2.6
+datacompy==0.14.4
+databricks-sql-connector==3.7.0
+pyodbc==5.2.0
+flask==3.1.0
+flask-cors==5.0.0
+pandasql==0.7.3
+snowflake-connector-python==3.13.2
+pyarmor==9.1.2
+azure-mgmt-datafactory==1.0.0
+azure-identity==1.8.0
+azure-storage-file-datalake==12.6.0
+
+#https://security.snyk.io/package/pip/pandas - for security check
